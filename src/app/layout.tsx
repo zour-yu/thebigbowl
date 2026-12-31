@@ -19,6 +19,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://thebigbowl.vercel.app"
+  ),
   title: "The Big Bowl | Family-Run Vietnamese Cuisine in Brighton",
   description:
     "Authentic, family-run Vietnamese restaurant at 54 Preston St, Brighton BN1 2HE. Recipes passed down through generations by Chris and Brandon Vu. Rated 4.6/5 across ~484 Google reviews.",

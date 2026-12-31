@@ -1,6 +1,12 @@
 # The Big Bowl — Brighton
 
+**Live Demo:** https://thebigbowl.vercel.app/
+
 Website for **The Big Bowl**, a family-run Vietnamese restaurant at **54 Preston St, Brighton BN1 2HE, England**, built with **Next.js (App Router, TypeScript)**, **Tailwind CSS v4**, and **MongoDB** (via Mongoose).
+
+## Notes on Scope
+
+Only verified details from the supplied brief, photos, and printed Friday Lunch Menu were used. Opening hours and full A La Carte prices were intentionally omitted rather than invented; visitors are directed to the restaurant's Google Business Profile and in-store menu.
 
 ## Features
 
