@@ -1,8 +1,16 @@
 import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
-import { RESTAURANT_INFO } from "@/data/restaurant";
+import {
+  LUNCH_MENU_ITEMS,
+  RESTAURANT_INFO,
+  type MenuCategory,
+} from "@/data/restaurant";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
+
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://thebigbowl.vercel.app"
+).replace(/\/$/, "");
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -19,12 +27,13 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://thebigbowl.vercel.app"
-  ),
+  metadataBase: new URL(SITE_URL),
   title: "The Big Bowl | Family-Run Vietnamese Cuisine in Brighton",
   description:
     "Authentic, family-run Vietnamese restaurant at 54 Preston St, Brighton BN1 2HE. Recipes passed down through generations by Chris and Brandon Vu. Rated 4.6/5 across ~484 Google reviews.",
+  alternates: {
+    canonical: "/",
+  },
   keywords: [
     "The Big Bowl Brighton",
     "Vietnamese restaurant Brighton",
@@ -36,6 +45,8 @@ export const metadata: Metadata = {
     title: "The Big Bowl — Vietnamese Cuisine, Brighton",
     description:
       "Family recipes passed down through generations by Chris and Brandon Vu at 54 Preston St, Brighton.",
+    url: "/",
+    siteName: "The Big Bowl",
     type: "website",
     locale: "en_GB",
     images: [
@@ -56,13 +67,35 @@ export const metadata: Metadata = {
   },
 };
 
+const MENU_SECTION_ORDER: MenuCategory[] = [
+  "Starters",
+  "Pho",
+  "Rice Dishes",
+  "House Specials",
+];
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Restaurant",
+  "@id": `${SITE_URL}/#restaurant`,
   name: RESTAURANT_INFO.name,
   description: RESTAURANT_INFO.description,
-  servesCuisine: "Vietnamese",
-  image: "/images/hero-spread.png",
+  url: `${SITE_URL}/`,
+  servesCuisine: ["Vietnamese"],
+  priceRange: "£",
+  image: [
+    `${SITE_URL}/images/hero-spread.png`,
+    `${SITE_URL}/images/interior.png`,
+    `${SITE_URL}/images/storefront.png`,
+  ],
+  founder: [
+    { "@type": "Person", name: "Chris Vu" },
+    { "@type": "Person", name: "Brandon Vu" },
+  ],
+  areaServed: {
+    "@type": "City",
+    name: "Brighton",
+  },
   address: {
     "@type": "PostalAddress",
     streetAddress: RESTAURANT_INFO.address.street,
@@ -76,6 +109,30 @@ const jsonLd = {
     "@type": "AggregateRating",
     ratingValue: String(RESTAURANT_INFO.rating.score),
     reviewCount: String(RESTAURANT_INFO.rating.reviewCount),
+  },
+  hasMenu: {
+    "@type": "Menu",
+    name: `${RESTAURANT_INFO.name} — ${RESTAURANT_INFO.lunchSchedule.title}`,
+    description: `${RESTAURANT_INFO.lunchSchedule.timing}. ${RESTAURANT_INFO.lunchSchedule.note}`,
+    hasMenuSection: MENU_SECTION_ORDER.map((category) => ({
+      "@type": "MenuSection",
+      name: category,
+      hasMenuItem: LUNCH_MENU_ITEMS.filter(
+        (item) => item.category === category
+      ).map((item) => ({
+        "@type": "MenuItem",
+        name: item.name,
+        description: item.description,
+        ...(item.isVegFriendly
+          ? { suitableForDiet: "https://schema.org/VegetarianDiet" }
+          : {}),
+        offers: {
+          "@type": "Offer",
+          price: item.price.replace(/[^0-9.]/g, ""),
+          priceCurrency: "GBP",
+        },
+      })),
+    })),
   },
 };
 
@@ -93,7 +150,9 @@ export default function RootLayout({
         <SmoothScroll />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
         {children}
       </body>
